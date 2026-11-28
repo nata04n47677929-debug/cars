@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Список машин</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e2e5ea;--accent:#2563eb;--ok:#16a34a;--rows:24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e2e5ea;--accent:#2563eb;--ok:#16a34a;--rows:31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1c1f27;--text:#e8eaef;--muted:#9aa1ae;--line:#2c303a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#12141a;--card:#1c1f27;--text:#e8eaef;--muted:#9aa1ae;--line:#2c303a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
 *{box-sizing:border-box}
@@ -17,7 +17,7 @@ h1{font-size:16px;margin:0;white-space:nowrap}
 input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:14px}
 .count{color:var(--muted);font-size:13px;white-space:nowrap}
 main{flex:1;min-height:0;padding:8px 12px;container-type:size}
-.grid{height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
+.grid{height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
 .card{display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-height:0;padding:0 8px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:clamp(9px,calc(100cqh / var(--rows) * .42),16px);line-height:1}
 .card:hover{border-color:var(--accent)}
 .card:active{background:var(--line)}
@@ -146,11 +146,11 @@ const cars = RAW.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
   return { raw: l, num: m ? m[1] : "", txt: m ? m[2].replace(/\s+/g, " ") : l };
 });
 
-document.documentElement.style.setProperty("--rows", Math.ceil(cars.length / 4));
+document.documentElement.style.setProperty("--rows", Math.ceil(cars.length / 3));
 const grid = document.getElementById("grid"), q = document.getElementById("q"),
       cnt = document.getElementById("cnt"), empty = document.getElementById("empty"),
       toast = document.getElementById("toast");
-let timer;
+let timer, current = null;
 
 function showToast(t){
   toast.textContent = t; toast.classList.add("show");
@@ -174,13 +174,17 @@ function render(){
   grid.innerHTML = "";
   list.forEach(c => {
     const b = document.createElement("button");
-    b.className = "card";
+    b.className = "card" + (c === current ? " done" : "");
     b.innerHTML = '<span class="num"></span><span class="txt"></span>';
     b.firstChild.textContent = c.num;
     b.lastChild.textContent = c.txt;
     b.onclick = async () => {
       const ok = await copyText(c.raw);
-      if (ok) { b.classList.add("done"); showToast("Скопійовано: " + c.raw); }
+      if (ok) {
+        grid.querySelectorAll(".done").forEach(x => x.classList.remove("done"));
+        current = c; b.classList.add("done");
+        showToast("Скопійовано: " + c.raw);
+      }
       else showToast("Не вдалося скопіювати");
     };
     grid.appendChild(b);
