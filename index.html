@@ -29,9 +29,24 @@ input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-ra
 .themes{display:flex;gap:5px;flex:none}
 .themes button{width:21px;height:21px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .themes button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.layout{height:100%;display:flex;justify-content:center;gap:16px}
+.side{flex:1 1 0;min-width:0;max-width:340px;align-self:flex-start;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+@media (min-width:961px){.side-l{position:relative;left:-1cm}.side-r{position:relative;left:2cm}}
+@media (min-width:961px) and (max-width:1559px){main{padding-left:calc(12px + 1cm);padding-right:calc(12px + 2cm)}}
+.brand{font-size:20px;font-weight:800;letter-spacing:.08em;margin-bottom:10px}
+.info{margin:3px 0;font-weight:600}
+.side-l{max-height:100%;overflow-y:auto;scrollbar-width:thin}
+.ph-h{display:block;font:inherit;font-size:14px;font-weight:800;color:var(--text);background:none;border:0;padding:0;margin:12px 0 4px;text-align:left;cursor:pointer}
+.ph-h:hover{color:var(--accent)}
+.ph-row{font-size:13px;line-height:1.3;margin:2px 0;font-weight:600}
+.ph{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
+.ph:hover{text-decoration:underline solid}
+.copy{font:inherit;font-size:16px;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.copy:hover{border-color:var(--accent)}
+.copy:active{background:var(--line)}
 .count{color:var(--muted);font-size:13px;white-space:nowrap}
 main{flex:1;min-height:0;padding:8px 12px;container-type:size}
-.grid{height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,8cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
+.grid{flex:none;height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,8cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
 .card{display:flex;gap:6px;align-items:center;text-align:left;width:100%;min-height:0;padding:0 6px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:clamp(9px,calc(100cqh / var(--rows) * .52),14px);line-height:1}
 .card:hover{border-color:var(--accent)}
 .card:active{background:var(--line)}
@@ -50,6 +65,9 @@ main{container-type:normal}
 .txt{white-space:normal}
 h1{display:none}
 .bar{flex-wrap:wrap}
+.layout{display:block;height:auto}
+.side{max-width:none;padding:4px 0 10px}
+.side-l{max-height:none;overflow:visible}
 }
 </style>
 </head>
@@ -60,7 +78,16 @@ h1{display:none}
 <span class="count" id="cnt"></span>
 <div class="themes" id="themes"><button data-t="classic" title="Класичний світлий" style="background:#f5f6f8"></button><button data-t="paper" title="Теплий папір" style="background:#ece6d8"></button><button data-t="sage" title="Сіро-зелений" style="background:#dfe6e0"></button><button data-t="mist" title="Холодний сіро-блакитний" style="background:#dde3ea"></button><button data-t="dark" title="Темний" style="background:#1e2128"></button><button data-t="evening" title="Теплий темний" style="background:#2a2622"></button><button data-t="sepia" title="Сепія" style="background:#f4ecd8"></button><button data-t="mint" title="М’ятний" style="background:#d8e8e0"></button><button data-t="lavender" title="Лавандовий туман" style="background:#e4e1ee"></button><button data-t="peach" title="Персиковий" style="background:#f1e0d3"></button><button data-t="graphite" title="Графіт-синій" style="background:#1b2430"></button><button data-t="forest" title="Лісовий темний" style="background:#1d2622"></button><button data-t="ink" title="Чорнильний" style="background:#16181d"></button></div>
 </div></header>
-<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Нічого не знайдено</div></main>
+<main><div class="layout">
+<aside class="side side-l"><div class="brand">M A S A D A</div>
+<div class="info">718 336 1515 - Phone</div>
+<div class="info">347-462-1663 - Fax</div>
+<div class="info">2300 W 7th St Brooklyn 11223 - Address</div>
+<div id="phones"></div></aside>
+<div class="grid" id="grid"></div>
+<aside class="side side-r"><div class="brand">MAS</div>
+<button class="copy" id="phone2" title="Натисніть, щоб скопіювати">844 666 6270</button></aside>
+</div><div class="empty" id="empty" hidden>Нічого не знайдено</div></main>
 <div id="toast"></div>
 <script>
 const RAW = `2- Silver Honda CR-V (SUV) T806113C
@@ -209,6 +236,60 @@ function render(){
   cnt.textContent = list.length + " з " + cars.length;
   empty.hidden = list.length > 0;
 }
+const SECTIONS = [
+{ t: "Medical locations’ phones", rows: [
+ ["120 Wall St", [{n:"606 264 6062"}, " / ", {n:"256 557 4208"}]],
+ ["177 FW", [{n:"212 342 4260"}]],
+ ["440 W 114th", [{n:"212 523 4000"}, " (how long to wait)"]],
+ ["150 55th St", [{n:"718 630 8100"}]],
+ ["8718 Bay Pkv", ["Rima or ", {n:"718 266 0900 ext 102"}]],
+ ["440 W 114th (B leg)", [{n:"212 523 2422"}, " - car outside"]],
+ ["1110 Pens", [{n:"718 266 0900 ext 203"}, " - Erica (manager)"]]
+]},
+{ t: "Our main offices", rows: [
+ ["960 40 St", [{n:"718 369 1444"}]],
+ ["1220 Ave P", [{n:"718 376 1004"}, " - 3 -1130"]],
+ ["103 Quentin Rd", [{n:"718 645 2201"}]],
+ ["1301 Ave J", [{n:"718 627 0303"}]],
+ ["1705 E 17 St", [{n:"718 336 0330"}]],
+ ["2310 65 St", [{n:"718 998 0100"}]],
+ ["1009 Brighton", [{n:"718 975 8500"}]],
+ ["1672 Sheepshead Bay Rd", [{n:"718 332 0600"}]],
+ ["214 Ave P", [{n:"718 339 5678"}]],
+ ["902 Quentin Rd", [{n:"718 336 3900"}]],
+ ["3093", [{n:"718 891 2345"}]],
+ ["1408 Ocean Ave", [{n:"718 677 7600"}, " / ", {n:"929 339 0648"}]],
+ ["615 Ave C", [{n:"718 633 3300"}, " / ", {n:"718 732 3288 x101"}]],
+ ["1435 86th St", [{n:"718 256 5800"}]],
+ ["26 brighton 11th st", [{n:"718-743-5955"}]]
+]}
+];
+const phonesBox = document.getElementById("phones");
+SECTIONS.forEach(sec => {
+  const h = document.createElement("button"); h.className = "ph-h";
+  const body = document.createElement("div");
+  const setLabel = () => { h.textContent = (body.hidden ? "▸ " : "▾ ") + sec.t; h.setAttribute("aria-expanded", String(!body.hidden)); };
+  h.addEventListener("click", () => { body.hidden = !body.hidden; setLabel(); });
+  setLabel(); phonesBox.appendChild(h); phonesBox.appendChild(body);
+  sec.rows.forEach(([lab, parts]) => {
+    const r = document.createElement("div"); r.className = "ph-row";
+    r.appendChild(document.createTextNode(lab + ": "));
+    parts.forEach(p => {
+      if (typeof p === "string") r.appendChild(document.createTextNode(p));
+      else { const b = document.createElement("button"); b.className = "ph"; b.textContent = p.n; b.dataset.n = p.n; r.appendChild(b); }
+    });
+    body.appendChild(r);
+  });
+});
+phonesBox.addEventListener("click", async e => {
+  const b = e.target.closest(".ph"); if (!b) return;
+  const t = b.dataset.n;
+  showToast((await copyText(t)) ? "Скопійовано: " + t : "Не вдалося скопіювати");
+});
+document.getElementById("phone2").addEventListener("click", async () => {
+  const t = "844 666 6270";
+  showToast((await copyText(t)) ? "Скопійовано: " + t : "Не вдалося скопіювати");
+});
 const root = document.documentElement, themeBtns = document.querySelectorAll("#themes button");
 function applyTheme(t){
   root.setAttribute("data-theme", t);
