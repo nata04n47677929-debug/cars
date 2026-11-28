@@ -5,20 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Список машин</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e2e5ea;--accent:#2563eb;--ok:#16a34a;--rows:31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1c1f27;--text:#e8eaef;--muted:#9aa1ae;--line:#2c303a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12141a;--card:#1c1f27;--text:#e8eaef;--muted:#9aa1ae;--line:#2c303a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
+:root{--bg:#ece6d8;--card:#f6f1e5;--text:#2b2620;--muted:#7a6f5d;--line:#d6cdb8;--accent:#2563eb;--ok:#16a34a;--rows:31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root[data-theme="classic"]{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e2e5ea}
+:root[data-theme="mist"]{--bg:#dde3ea;--card:#ecf0f4;--text:#1e2630;--muted:#5d6b7a;--line:#c3ccd7}
+:root[data-theme="evening"]{--bg:#2a2622;--card:#38322b;--text:#e6dcc9;--muted:#a89c88;--line:#4a4238;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
+:root[data-theme="sepia"]{--bg:#f4ecd8;--card:#fbf5e4;--text:#433422;--muted:#7a6a52;--line:#dccfb0}
+:root[data-theme="mint"]{--bg:#d8e8e0;--card:#e7f1ec;--text:#1c2b25;--muted:#587064;--line:#bcd2c6}
+:root[data-theme="lavender"]{--bg:#e4e1ee;--card:#f0eef7;--text:#26243a;--muted:#6a6882;--line:#cbc7dc}
+:root[data-theme="peach"]{--bg:#f1e0d3;--card:#f9ede3;--text:#3a2a22;--muted:#80695a;--line:#dcc3b0}
+:root[data-theme="graphite"]{--bg:#1b2430;--card:#263241;--text:#d5dde8;--muted:#8e9db0;--line:#35445a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
+:root[data-theme="forest"]{--bg:#1d2622;--card:#27332e;--text:#d3e0d8;--muted:#8fa699;--line:#364540;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
+:root[data-theme="ink"]{--bg:#16181d;--card:#20232a;--text:#c9ced8;--muted:#8a91a0;--line:#2e323b;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
+:root[data-theme="sage"]{--bg:#dfe6e0;--card:#eef2ee;--text:#1f2a24;--muted:#5f7066;--line:#c5d0c8}
+:root[data-theme="dark"]{--bg:#1e2128;--card:#2a2e37;--text:#d8dbe2;--muted:#9aa1ae;--line:#3a3f4a;--accent:#60a5fa;--ok:#4ade80;color-scheme:dark}
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{flex:none;padding:8px 12px;border-bottom:1px solid var(--line)}
-.bar{display:flex;gap:12px;align-items:center;max-width:calc(21cm + 16px);margin:0 auto}
+.bar{display:flex;gap:12px;align-items:center;max-width:calc(24cm + 16px);margin:0 auto}
 h1{font-size:16px;margin:0;white-space:nowrap}
 input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:14px}
+.tbtn{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:4px 10px;font-size:15px;line-height:1.2;cursor:pointer}
+.themes{display:flex;gap:5px;flex:none}
+.themes button{width:21px;height:21px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.themes button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .count{color:var(--muted);font-size:13px;white-space:nowrap}
 main{flex:1;min-height:0;padding:8px 12px;container-type:size}
-.grid{height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,7cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
-.card{display:flex;gap:6px;align-items:center;text-align:left;width:100%;min-height:0;padding:0 6px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:clamp(9px,calc(100cqh / var(--rows) * .5),13px);line-height:1}
+.grid{height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,8cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
+.card{display:flex;gap:6px;align-items:center;text-align:left;width:100%;min-height:0;padding:0 6px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:clamp(9px,calc(100cqh / var(--rows) * .52),14px);line-height:1}
 .card:hover{border-color:var(--accent)}
 .card:active{background:var(--line)}
 .card.done{border-color:var(--ok)}
@@ -28,13 +42,14 @@ main{flex:1;min-height:0;padding:8px 12px;container-type:size}
 .empty{position:absolute;left:0;right:0;top:40%;color:var(--muted);text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ok);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:760px){
+@media (max-width:960px){
 html,body{height:auto}body{overflow:auto;display:block}
 main{container-type:normal}
 .grid{height:auto;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}
 .card{min-height:40px;font-size:13px}
 .txt{white-space:normal}
 h1{display:none}
+.bar{flex-wrap:wrap}
 }
 </style>
 </head>
@@ -43,6 +58,7 @@ h1{display:none}
 <h1>Список машин</h1>
 <input id="q" type="search" placeholder="Пошук: номер, колір, марка…" autocomplete="off">
 <span class="count" id="cnt"></span>
+<div class="themes" id="themes"><button data-t="classic" title="Класичний світлий" style="background:#f5f6f8"></button><button data-t="paper" title="Теплий папір" style="background:#ece6d8"></button><button data-t="sage" title="Сіро-зелений" style="background:#dfe6e0"></button><button data-t="mist" title="Холодний сіро-блакитний" style="background:#dde3ea"></button><button data-t="dark" title="Темний" style="background:#1e2128"></button><button data-t="evening" title="Теплий темний" style="background:#2a2622"></button><button data-t="sepia" title="Сепія" style="background:#f4ecd8"></button><button data-t="mint" title="М’ятний" style="background:#d8e8e0"></button><button data-t="lavender" title="Лавандовий туман" style="background:#e4e1ee"></button><button data-t="peach" title="Персиковий" style="background:#f1e0d3"></button><button data-t="graphite" title="Графіт-синій" style="background:#1b2430"></button><button data-t="forest" title="Лісовий темний" style="background:#1d2622"></button><button data-t="ink" title="Чорнильний" style="background:#16181d"></button></div>
 </div></header>
 <main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Нічого не знайдено</div></main>
 <div id="toast"></div>
@@ -193,6 +209,19 @@ function render(){
   cnt.textContent = list.length + " з " + cars.length;
   empty.hidden = list.length > 0;
 }
+const root = document.documentElement, themeBtns = document.querySelectorAll("#themes button");
+function applyTheme(t){
+  root.setAttribute("data-theme", t);
+  themeBtns.forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch(e) {}
+if (!["classic", "paper", "sage", "mist", "dark", "evening", "sepia", "mint", "lavender", "peach", "graphite", "forest", "ink"].includes(saved)) saved = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "paper";
+applyTheme(saved);
+themeBtns.forEach(b => b.addEventListener("click", () => {
+  applyTheme(b.dataset.t);
+  try { localStorage.setItem("theme", b.dataset.t); } catch(e) {}
+}));
 q.addEventListener("input", render);
 render();
 </script>
