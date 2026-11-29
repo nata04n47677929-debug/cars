@@ -72,6 +72,21 @@ input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-ra
 .copy{font:inherit;font-size:16px;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 .copy:hover{border-color:var(--accent)}
 .copy:active{background:var(--line)}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 6px;margin-bottom:14px;user-select:none}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.cal-t{font-weight:800;font-size:14px;text-transform:capitalize;cursor:pointer}
+.cal-n{font:inherit;font-size:15px;line-height:1;width:26px;height:24px;color:var(--text);background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:0}
+.cal-n:hover{border-color:var(--accent);color:var(--accent)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.cal-g .w{color:var(--muted);font-weight:700;font-size:11px;padding:2px 0}
+.cal-g .d{padding:4px 0;border-radius:6px;font-weight:600}
+.cal-g .d.o{color:var(--muted);opacity:.45}
+.cal-g .d.we{color:#dc2626}
+.cal-g .d.o.we{color:var(--muted)}
+.cal-g .d.today{background:var(--accent);color:#fff;font-weight:800;opacity:1}
+.mas-row{display:flex;gap:6px;align-items:center;margin-top:14px}
+.mas-row .copy{flex:1 1 0;min-width:0;padding:6px 8px;white-space:nowrap}
+.mas-row .brand{margin:0}
 .count{color:var(--muted);font-size:13px;white-space:nowrap}
 main{flex:1;min-height:0;padding:8px 12px;container-type:size}
 .grid{flex:none;height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,8cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
@@ -115,8 +130,9 @@ h1{display:none}
 <div class="info">2300 W 7th St Brooklyn 11223 - Address</div>
 <div id="phones"></div></aside>
 <div class="grid" id="grid"></div>
-<aside class="side side-r"><div class="brand">MAS</div>
-<button class="copy" id="phone2" title="Натисніть, щоб скопіювати">844 666 6270</button>
+<aside class="side side-r"><div class="cal" id="cal"><div class="cal-h"><button class="cal-n" id="calPrev" title="Попередній місяць">‹</button><span class="cal-t" id="calTitle" title="Повернутися до поточного місяця"></span><button class="cal-n" id="calNext" title="Наступний місяць">›</button></div><div class="cal-g" id="calGrid"></div></div>
+<div class="brand" style="margin-top:14px">MAS</div>
+<div class="mas-row"><button class="copy" id="phone2" title="Натисніть, щоб скопіювати">844 666 6270</button><button class="copy" id="website" title="Натисніть, щоб скопіювати посилання">WEBSITE</button></div>
 <div id="refs">
 <div class="ref-row">
 <button class="ref-h" data-ref="1" aria-expanded="false">▸ ENGLISH SPELING WORDS</button>
@@ -342,6 +358,34 @@ document.getElementById("phone2").addEventListener("click", async () => {
   const t = "844 666 6270";
   showToast((await copyText(t)) ? "Скопійовано: " + t : "Не вдалося скопіювати");
 });
+document.getElementById("website").addEventListener("click", async () => {
+  const t = 'https://auth.medanswering.com/as/authorize?client_id=ab370447-a520-42e5-ad76-a7eed5bae4d3&redirect_uri=https%3A%2F%2Fwww.medanswering.com%2Fjavascript%2Fauth%2Findex.html&response_type=code&scope=openid%20profile%20email%20address%20phone%20revoke&state=OTYxODYxMDI1MTIyMDE0NTExMDI4MjE4NjIyOTI0NTY4NTkxNDAyMjE&code_challenge=0L2-9Iuknp02gAcUr0ittSz4uAW7SjFga47NTTUYP-U&code_challenge_method=S256';
+  showToast((await copyText(t)) ? "Посилання WEBSITE скопійовано" : "Не вдалося скопіювати");
+});
+(function(){
+  const grid = document.getElementById("calGrid"), title = document.getElementById("calTitle");
+  const now = new Date(); let y = now.getFullYear(), m = now.getMonth();
+  function draw(){
+    const t = new Date(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+    const lead = (first.getDay() + 6) % 7, prevDays = new Date(y, m, 0).getDate();
+    title.textContent = first.toLocaleDateString("uk-UA", {month:"long", year:"numeric"});
+    let h = ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(d => '<div class="w">' + d + '</div>').join("");
+    for (let i = 0; i < 42; i++) {
+      let n, cls = "d", dow = i % 7;
+      if (i < lead) { n = prevDays - lead + i + 1; cls += " o"; }
+      else if (i - lead >= days) { n = i - lead - days + 1; cls += " o"; }
+      else { n = i - lead + 1; if (n === t.getDate() && m === t.getMonth() && y === t.getFullYear()) cls += " today"; }
+      if (dow >= 5) cls += " we";
+      h += '<div class="' + cls + '">' + n + '</div>';
+      if (i % 7 === 6 && i - lead + 1 >= days) break;
+    }
+    grid.innerHTML = h;
+  }
+  document.getElementById("calPrev").onclick = () => { if (--m < 0) { m = 11; y--; } draw(); };
+  document.getElementById("calNext").onclick = () => { if (++m > 11) { m = 0; y++; } draw(); };
+  title.onclick = () => { y = now.getFullYear(); m = now.getMonth(); draw(); };
+  draw();
+})();
 document.getElementById("refs").addEventListener("click", e => {
   const h = e.target.closest(".ref-h");
   if (!h) return;
