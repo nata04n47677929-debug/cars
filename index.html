@@ -34,6 +34,11 @@ input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-ra
 @media (min-width:961px){.side-l{position:relative;left:-1cm}.side-r{position:relative;left:2cm}}
 @media (min-width:961px) and (max-width:1559px){main{padding-left:calc(12px + 1cm);padding-right:calc(12px + 2cm)}}
 .brand{font-size:20px;font-weight:800;letter-spacing:.08em;margin-bottom:10px}
+.ico{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.4em;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.rip i{position:absolute;border-radius:50%;background:var(--rc,currentColor);opacity:.35;transform:scale(0);animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.copy,.ph{position:relative}
 .info{margin:3px 0;font-weight:600}
 .side-l{max-height:100%;overflow-y:auto;scrollbar-width:thin}
 .ph-h{display:block;font:inherit;font-size:14px;font-weight:800;color:var(--text);background:none;border:0;padding:0;margin:12px 0 4px;text-align:left;cursor:pointer}
@@ -79,9 +84,18 @@ input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--line);border-ra
 main{flex:1;min-height:0;padding:8px 12px;container-type:size}
 .grid{flex:none;height:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,8cm);justify-content:center;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 8px}
 .card{display:flex;gap:6px;align-items:center;text-align:left;width:100%;min-height:0;padding:0 6px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:clamp(9px,calc(100cqh / var(--rows) * .52),14px);line-height:1}
-.card:hover{border-color:var(--accent)}
-.card:active{background:var(--line)}
-.card.done{border-color:var(--ok)}
+.card{position:relative}
+.card.gray{background-image:linear-gradient(rgba(128,128,128,.5),rgba(128,128,128,.5))}
+.card.gray .txt{opacity:1;color:#3a3a3a;font-weight:800}
+:root[data-theme="evening"] .card.gray .txt,:root[data-theme="graphite"] .card.gray .txt,:root[data-theme="forest"] .card.gray .txt,:root[data-theme="ink"] .card.gray .txt,:root[data-theme="dark"] .card.gray .txt{color:var(--text)}
+.card .half{position:absolute;top:-1px;bottom:-1px;width:calc(50% + 1px);padding:0;margin:0;background:transparent;border:1px solid transparent;cursor:pointer;font:inherit}
+.card .half.l{left:-1px;border-radius:6px 0 0 6px}
+.card .half.r{right:-1px;border-radius:0 6px 6px 0}
+.card .half.l:hover{border-color:#dc2626}
+.card .half.r:hover{border-color:#2563eb}
+.card .half:active{background:rgba(128,128,128,.15)}
+.card{transition:all .2s ease}
+.card.done{border-color:var(--ok);box-shadow:0 0 12px color-mix(in srgb,var(--ok) 45%,transparent)}
 .num{flex:none;min-width:2.4em;text-align:center;padding:.25em 0;border-radius:4px;background:var(--accent);color:#fff;font-weight:700}
 .card.done .num{background:var(--ok)}
 .txt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,9 +127,9 @@ h1{display:none}
 </div></header>
 <main><div class="layout">
 <aside class="side side-l"><div class="brand">M A S A D A</div>
-<div class="info">718 336 1515 - Phone</div>
-<div class="info">347-462-1663 - Fax</div>
-<div class="info">2300 W 7th St Brooklyn 11223 - Address</div>
+<div class="info"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>718 336 1515 - Phone</div>
+<div class="info"><svg class="ico" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>347-462-1663 - Fax</div>
+<div class="info"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>2300 W 7th St Brooklyn 11223 - Address</div>
 <div id="phones"></div></aside>
 <div class="grid" id="grid"></div>
 <aside class="side side-r"><div class="brand">MAS</div>
@@ -266,26 +280,35 @@ async function copyText(t){
   } catch(e) { return false; }
 }
 
+const GRAY = [173,210,227,252,265,271,278,294,297,308];
+const isGray = c => GRAY.includes(+c.num) && (+c.num !== 265 || /camry/i.test(c.txt)) && !(+c.num === 271 && /White Nissan \(\)/i.test(c.txt));
 function render(){
   const s = q.value.trim().toLowerCase();
   const list = cars.filter(c => c.raw.toLowerCase().includes(s));
   grid.innerHTML = "";
   list.forEach(c => {
-    const b = document.createElement("button");
-    b.className = "card" + (c === current ? " done" : "");
-    b.innerHTML = '<span class="num"></span><span class="txt"></span>';
-    b.firstChild.textContent = c.num;
-    b.lastChild.textContent = c.txt;
+    const b = document.createElement("div");
+    b.className = "card" + (isGray(c) ? " gray" : "") + (c === current ? " done" : "");
+    b.innerHTML = '<span class="num"></span><span class="txt"></span>' +
+      '<button type="button" class="half l"></button><button type="button" class="half r"></button>';
+    b.children[0].textContent = c.num;
+    b.children[1].textContent = c.txt;
     b.title = c.raw;
-    b.onclick = async () => {
-      const ok = await copyText(c.raw);
-      if (ok) {
-        grid.querySelectorAll(".done").forEach(x => x.classList.remove("done"));
-        current = c; b.classList.add("done");
-        showToast("Скопійовано: " + c.raw);
-      }
-      else showToast("Не вдалося скопіювати");
+    const bind = (btn, suffix) => {
+      btn.title = c.raw + suffix;
+      btn.onclick = async () => {
+        const t = c.raw + suffix;
+        const ok = await copyText(t);
+        if (ok) {
+          grid.querySelectorAll(".done").forEach(x => x.classList.remove("done"));
+          current = c; b.classList.add("done");
+          showToast("Скопійовано: " + t);
+        }
+        else showToast("Не вдалося скопіювати");
+      };
     };
+    bind(b.children[2], " in min");
+    bind(b.children[3], " is outside");
     grid.appendChild(b);
   });
   cnt.textContent = list.length + " з " + cars.length;
@@ -323,7 +346,8 @@ const phonesBox = document.getElementById("phones");
 SECTIONS.forEach(sec => {
   const h = document.createElement("button"); h.className = "ph-h";
   const body = document.createElement("div");
-  const setLabel = () => { h.textContent = (body.hidden ? "▸ " : "▾ ") + sec.t; h.setAttribute("aria-expanded", String(!body.hidden)); };
+  const ICON = '<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6M10 21v-3h4v3"/></svg>', ICON2 = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M8 8h3M8 12h3M8 16h3"/></svg>';
+  const setLabel = () => { h.innerHTML = (body.hidden ? "▸ " : "▾ ") + (/office/i.test(sec.t) ? ICON2 : ICON); h.appendChild(document.createTextNode(sec.t)); h.setAttribute("aria-expanded", String(!body.hidden)); };
   h.addEventListener("click", () => { body.hidden = !body.hidden; setLabel(); });
   setLabel(); phonesBox.appendChild(h); phonesBox.appendChild(body);
   sec.rows.forEach(([lab, parts]) => {
@@ -348,6 +372,17 @@ document.getElementById("phone2").addEventListener("click", async () => {
 document.getElementById("website").addEventListener("click", async () => {
   const t = 'https://auth.medanswering.com/as/authorize?client_id=ab370447-a520-42e5-ad76-a7eed5bae4d3&redirect_uri=https%3A%2F%2Fwww.medanswering.com%2Fjavascript%2Fauth%2Findex.html&response_type=code&scope=openid%20profile%20email%20address%20phone%20revoke&state=OTYxODYxMDI1MTIyMDE0NTExMDI4MjE4NjIyOTI0NTY4NTkxNDAyMjE&code_challenge=0L2-9Iuknp02gAcUr0ittSz4uAW7SjFga47NTTUYP-U&code_challenge_method=S256';
   showToast((await copyText(t)) ? "Посилання WEBSITE скопійовано" : "Не вдалося скопіювати");
+});
+document.addEventListener("pointerdown", e => {
+  const t = e.target.closest(".copy, .ph"); if (!t) return;
+  const host = t;
+  let layer = host.querySelector(":scope > .rip");
+  if (!layer) { layer = document.createElement("span"); layer.className = "rip"; host.appendChild(layer); }
+  const rc = host.getBoundingClientRect(), d = Math.max(rc.width, rc.height) * 2.2;
+  const i = document.createElement("i");
+  i.style.cssText = "width:"+d+"px;height:"+d+"px;left:"+(e.clientX-rc.left-d/2)+"px;top:"+(e.clientY-rc.top-d/2)+"px;" +
+    (t.classList.contains("l") ? "--rc:#dc2626" : t.classList.contains("r") ? "--rc:#2563eb" : "");
+  layer.appendChild(i); setTimeout(() => i.remove(), 600);
 });
 document.getElementById("refs").addEventListener("click", e => {
   const h = e.target.closest(".ref-h");
